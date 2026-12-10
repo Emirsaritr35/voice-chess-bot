@@ -23,6 +23,7 @@ Start a game, then **hold Ctrl+Space → say your move → release.** Press Ctrl
 ## Settings
 Click the **⚙** icon in the box at the bottom left of the board to choose a language: **Türkçe, English, Deutsch, Español**.
 The selected language changes both speech recognition and the messages in the box, and is remembered by the browser.
+By default the bot uses your browser's language if it is one of these, otherwise English.
 
 ## What you can say
 | Say | Plays |

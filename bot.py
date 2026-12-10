@@ -27,11 +27,11 @@ BROWSERS = {
 }
 browser = sys.argv[1].lower() if len(sys.argv) > 1 else "opera"
 if browser not in BROWSERS:
-    sys.exit("Kullanım: python bot.py [opera|chrome]")
+    sys.exit("Usage: python bot.py [opera|chrome]")
 paths, PORT, EXTRA = BROWSERS[browser]
 EXE = next((p for p in paths if p.exists()), None)
 if not EXE:
-    sys.exit(f"{browser} bulunamadı: {paths[0]}")
+    sys.exit(f"{browser} not found: {paths[0]}")
 
 RESIGN = re.compile(r"terk|resign|pes ed|aufgeben|gebe auf|abandon|rindo")
 DRAW = re.compile(r"berabere|draw|remis|tablas")
@@ -53,7 +53,7 @@ def connect(p):
             if i % 15 == 0:  # on the first try, and again in case we caught a browser that was shutting down
                 subprocess.Popen([str(EXE), f"--remote-debugging-port={PORT}", *EXTRA, "https://www.chess.com/play/online"])
             time.sleep(0.5)
-    sys.exit(f"{browser} tarayıcısına bağlanılamadı. Tarayıcıyı tamamen kapat (sistem tepsisindeki simge dahil) ve tekrar çalıştır.")
+    sys.exit(f"Could not connect to {browser}. Fully close the browser (including the system tray icon) and run again.")
 
 
 def chess_page(ctx):
@@ -62,7 +62,7 @@ def chess_page(ctx):
     if not pages:
         return None
     pg = pages[-1]
-    if not pg.evaluate("!!window.__satrancBot"):
+    if not pg.evaluate("!!window.__voiceChessBot"):
         pg.evaluate(JS)
     return pg
 
@@ -84,20 +84,20 @@ def recognize(audio, lang):
     except sr.UnknownValueError:
         return []  # noise / unintelligible speech
     except sr.RequestError as e:
-        print("Ses servisi hatası (internet?):", e)
+        print("Speech service error (internet?):", e)
         return []
     return [a["transcript"] for a in res.get("alternative", [])] if isinstance(res, dict) else []
 
 
 def click(pg, kind):
-    pt = pg.evaluate("k => window.__satrancBot.button(k)", kind)
+    pt = pg.evaluate("k => window.__voiceChessBot.button(k)", kind)
     if pt:
         pg.mouse.click(*pt)
     return pt
 
 
 def show(pg, key):
-    print(pg.evaluate("k => window.__satrancBot.say(k)", key))
+    print(pg.evaluate("k => window.__voiceChessBot.say(k)", key))
 
 
 def command(pg, alts, state):
@@ -116,7 +116,7 @@ def command(pg, alts, state):
     elif DRAW.search(text):
         show(pg, "drew" if click(pg, "draw") else "noDraw")
     else:
-        res = pg.evaluate("a => window.__satrancBot.handle(a)", alts)
+        res = pg.evaluate("a => window.__voiceChessBot.handle(a)", alts)
         print(res["msg"])
         if res.get("a"):
             pg.mouse.click(*res["a"])
@@ -130,7 +130,7 @@ def command(pg, alts, state):
 
 with sync_playwright() as p:
     ctx = connect(p)
-    print("Hazır. chess.com'da oyuna gir; Ctrl+Space basılı tut, hamleni söyle, bırak. Çıkış: Ctrl+C")
+    print("Ready. Start a game on chess.com; hold Ctrl+Space, say your move, release. Quit: Ctrl+C")
     state = {"resign_asked": 0.0}
     last_check = 0.0
     try:
@@ -147,12 +147,12 @@ with sync_playwright() as p:
             try:
                 pg = chess_page(ctx)
                 if not pg:
-                    print("Açık chess.com sekmesi yok")
+                    print("No open chess.com tab")
                     while held():
                         time.sleep(0.05)
                     continue
                 show(pg, "rec")
-                lang = pg.evaluate("window.__satrancBot.speechLang()")
+                lang = pg.evaluate("window.__voiceChessBot.speechLang()")
                 audio = record()
                 alts = recognize(audio, lang) if audio else []
                 if alts:
@@ -160,6 +160,6 @@ with sync_playwright() as p:
                 else:
                     show(pg, "unclear")
             except Error as e:
-                print("Sayfa hatası:", e.message.splitlines()[0])
+                print("Page error:", e.message.splitlines()[0])
     except KeyboardInterrupt:
         pass

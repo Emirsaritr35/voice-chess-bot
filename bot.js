@@ -149,9 +149,10 @@ const T = {
 const fmt = (lang, key, v = {}) => (T[lang][key] || key).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 
 if (typeof module !== 'undefined') module.exports = { parse, resolve, T };
-if (typeof window === 'undefined' || window.__satrancBot) return;
+if (typeof window === 'undefined' || window.__voiceChessBot) return;
 
-const lang = () => LANGS[localStorage.satrancBotLang] ? localStorage.satrancBotLang : 'tr';
+// default: the browser's language if supported, otherwise English
+const lang = () => [localStorage.voiceChessBotLang, navigator.language.slice(0, 2)].find(l => LANGS[l]) || 'en';
 
 function readBoard() {
   const el = document.querySelector('wc-chess-board, chess-board');
@@ -188,7 +189,7 @@ function refresh() {
   panel.firstChild.textContent = fmt(lang(), 'lang');
 }
 gear.onclick = () => { const open = panel.style.display === 'none'; panel.style.display = open ? 'flex' : 'none'; gear.ariaExpanded = open; };
-select.onchange = () => { localStorage.satrancBotLang = select.value; refresh(); say('hint'); };
+select.onchange = () => { localStorage.voiceChessBotLang = select.value; refresh(); say('hint'); };
 document.body.appendChild(ui);
 // Keep Ctrl+Space from scrolling the page or triggering anything else
 addEventListener('keydown', e => { if (e.ctrlKey && e.code === 'Space') e.preventDefault(); }, true);
@@ -220,7 +221,7 @@ function button(kind) {
 }
 
 // Python passes the alternatives it heard; gets back the points to click.
-window.__satrancBot = { button, say, speechLang: () => LANGS[lang()][1], lang, handle(alts) {
+window.__voiceChessBot = { button, say, speechLang: () => LANGS[lang()][1], lang, handle(alts) {
   const st = readBoard();
   if (!st) return { msg: say(`"${alts[0]}" — ${fmt(lang(), 'noBoard')}`) };
   let err = fmt(lang(), 'unclear');

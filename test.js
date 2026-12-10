@@ -9,7 +9,7 @@ const start = {};
 });
 const move = (text, board = start, me = 'w', lang = 'tr') => {
   const mv = parse(text, lang);
-  if (!mv) return 'parse yok';
+  if (!mv) return 'no parse';
   const r = resolve(board, me, mv);
   return r.error || r.from + r.to;
 };
@@ -76,4 +76,4 @@ assert.strictEqual(move('torre a d1', c, 'w', 'es'), 'a1d1');
 // Every language has the same messages
 for (const l of Object.keys(T)) assert.deepStrictEqual(Object.keys(T[l]).sort(), Object.keys(T.tr).sort(), l);
 
-console.log('Tüm testler geçti');
+console.log('All tests passed');
