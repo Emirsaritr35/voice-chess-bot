@@ -3,22 +3,34 @@
 Hold **Ctrl+Space**, say your move ("e4", "knight takes c4", "short castle"), and the bot plays it on the chess.com board.
 Works with Opera GX and Google Chrome. Windows only.
 
-## Installation
-[Python 3](https://www.python.org/downloads/) must be installed. Then:
-```
-pip install -r requirements.txt
-```
+## Installation (once)
+1. Install [Python 3](https://www.python.org/downloads/). During setup, tick **"Add python.exe to PATH"**.
+2. Download this project: click **Code → Download ZIP** on this page and extract it, or run
+   ```
+   git clone https://github.com/Emirsaritr35/voice-chess-bot.git
+   ```
+3. Open a terminal in the project folder and install the dependencies:
+   ```
+   pip install -r requirements.txt
+   ```
 
-## Running
-| Browser | Double-click | or in a terminal |
-|---|---|---|
-| Opera GX | `Start with Opera GX.bat` | `python bot.py` |
-| Google Chrome | `Start with Chrome.bat` | `python bot.py chrome` |
+## How to start
+1. **Launch the bot.** In the project folder, double-click:
+   - `Start with Opera GX.bat` for Opera GX, **or**
+   - `Start with Chrome.bat` for Google Chrome.
 
-- **Opera GX:** Fully close Opera GX first (including the system tray icon). The bot opens it with your own profile, so you stay logged in to chess.com.
-- **Chrome:** The bot opens Chrome with a separate profile (Chrome doesn't allow remote control on the default profile). Log in to chess.com once the first time; the login is kept in the `chrome-profile` folder.
+   Or run it from a terminal in the project folder:
+   ```
+   python bot.py          # Opera GX
+   python bot.py chrome   # Google Chrome
+   ```
+2. **The browser opens chess.com by itself.**
+   - **Opera GX:** Fully close Opera GX before step 1 (including the system tray icon). The bot opens it with your own profile, so you stay logged in to chess.com.
+   - **Chrome:** The bot opens Chrome with a separate profile (Chrome doesn't allow remote control on the default profile). Log in to chess.com once the first time; the login is kept in the `chrome-profile` folder.
+3. **Start a game**, then **hold Ctrl+Space → say your move → release.** The bot plays the move; the box at the bottom left of the board shows what it heard.
+4. **To stop**, press **Ctrl+C** in the black terminal window or close it.
 
-Start a game, then **hold Ctrl+Space → say your move → release.** Press Ctrl+C in the terminal to stop.
+> Keep the black terminal window open while you play — closing it stops the bot.
 
 ## Settings
 Click the **⚙** icon in the box at the bottom left of the board to choose a language: **Türkçe, English, Deutsch, Español**.
