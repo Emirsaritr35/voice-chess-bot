@@ -1,54 +1,57 @@
-# Sesli Satranç Botu (chess.com)
+# Voice Chess Bot (chess.com)
 
-**Ctrl+Space** tuşlarını basılı tutup hamleni söylersin ("e4", "at alır c4", "kısa rok"), bot hamleyi chess.com tahtasında oynar.
-Opera GX ve Google Chrome ile çalışır. Windows içindir.
+Hold **Ctrl+Space**, say your move ("e4", "knight takes c4", "short castle"), and the bot plays it on the chess.com board.
+Works with Opera GX and Google Chrome. Windows only.
 
-## Kurulum
-[Python 3](https://www.python.org/downloads/) kurulu olmalı. Sonra:
+## Installation
+[Python 3](https://www.python.org/downloads/) must be installed. Then:
 ```
 pip install -r requirements.txt
 ```
 
-## Çalıştırma
-| Tarayıcı | Çift tıkla | ya da terminalde |
+## Running
+| Browser | Double-click | or in a terminal |
 |---|---|---|
 | Opera GX | `Opera GX ile baslat.bat` | `python bot.py` |
 | Google Chrome | `Chrome ile baslat.bat` | `python bot.py chrome` |
 
-- **Opera GX:** Önce Opera GX'i tamamen kapat (sistem tepsisindeki simge dahil). Bot onu senin profilinle açar, chess.com girişin hazır olur.
-- **Chrome:** Bot Chrome'u ayrı bir profille açar (Chrome, uzaktan kontrole varsayılan profilde izin vermiyor). İlk seferde chess.com'a bir kez giriş yap; giriş `chrome-profil` klasöründe kalır.
+- **Opera GX:** Fully close Opera GX first (including the system tray icon). The bot opens it with your own profile, so you stay logged in to chess.com.
+- **Chrome:** The bot opens Chrome with a separate profile (Chrome doesn't allow remote control on the default profile). Log in to chess.com once the first time; the login is kept in the `chrome-profil` folder.
 
-Oyuna gir, **Ctrl+Space basılı tut → hamleni söyle → bırak.** Durdurmak için terminalde Ctrl+C.
+Start a game, then **hold Ctrl+Space → say your move → release.** Press Ctrl+C in the terminal to stop.
 
-## Ayarlar
-Tahtanın sol altındaki kutuda **⚙** simgesine tıkla. Buradan dil seçebilirsin: **Türkçe, English, Deutsch, Español**.
-Seçilen dil hem ses tanımayı hem kutudaki mesajları değiştirir ve tarayıcıda hatırlanır.
+## Settings
+Click the **⚙** icon in the box at the bottom left of the board to choose a language: **Türkçe, English, Deutsch, Español**.
+The selected language changes both speech recognition and the messages in the box, and is remembered by the browser.
 
-## Ne söyleyebilirsin
-| Söyle | Oynar |
+## What you can say
+| Say | Plays |
 |---|---|
-| "e4", "e dört" | piyon e4 |
-| "at f3", "atla f3'e", "Nf3" | at f3 |
-| "fil c4", "kale d1", "vezir h5", "şah e2" | o taş o kareye |
-| "at alır c4", "atla c4'ü al", "Nxc4" | at c4'teki taşı alır |
-| "e alır d5", "e piyonu d5'i alır", "exd5" | exd5 |
-| "kale a d1" | iki kale de gidebiliyorsa a'daki |
-| "e2 e4" | iki kareyi doğrudan söyle |
-| "kısa rok", "uzun rok" | rok |
-| "e8 at" | terfi (söylemezsen vezir) |
+| "e4", "e four" | pawn to e4 |
+| "knight f3", "Nf3" | knight to f3 |
+| "bishop c4", "rook d1", "queen h5", "king e2" | that piece to that square |
+| "knight takes c4", "Nxc4" | knight captures on c4 |
+| "e takes d5", "exd5" | exd5 |
+| "rook a d1" | the rook on the a-file, when both rooks can go |
+| "e2 e4" | from square to square |
+| "short castle", "long castle" | castling |
+| "e8 knight" | promotion (queen if not specified) |
 
-Sadece kare söylersen ("f3") ve piyon gidemiyorsa, oraya giden tek taşı oynar.
+If you say only a square ("f3") and no pawn can go there, it plays the only piece that can.
 
-Diğer dillerde örnekler: "knight takes c4", "Springer f drei", "kurze Rochade", "caballo a f3", "enroque corto".
+Other languages, for example:
+- **Turkish:** "at alır c4", "atla c4'ü al", "kısa rok"
+- **German:** "Springer f drei", "kurze Rochade"
+- **Spanish:** "caballo a f3", "enroque corto"
 
-**Oyun komutları**
-| Söyle | Ne yapar |
+**Game commands**
+| Say | Does |
 |---|---|
-| "beraberlik", "draw", "Remis", "tablas" | beraberlik teklif eder |
-| "terk et", "resign", "aufgeben", "abandono" | onay ister → 5 saniye içinde "evet" / "yes" / "ja" / "sí" de, oyunu terk eder |
+| "draw", "beraberlik", "Remis", "tablas" | offers a draw |
+| "resign", "terk et", "aufgeben", "abandono" | asks for confirmation → say "yes" / "evet" / "ja" / "sí" within 5 seconds to resign |
 
-## Notlar
-- Ses tanıma Google'ın ücretsiz servisini kullanır, internet gerekir.
-- Bot motor kullanmaz, sadece senin söylediğin hamleyi oynar. Yine de chess.com tahtayı otomatik süren yazılımları adil oyun kurallarına aykırı sayabilir; dereceli oyunda kullanmadan önce kurallarına bak.
+## Notes
+- Speech recognition uses Google's free service and needs an internet connection.
+- The bot uses no engine; it only plays the moves you say. Still, chess.com may consider software that drives the board automatically a fair-play violation, so check their rules before using it in rated games.
 
-Test: `node test.js`
+Tests: `node test.js`
