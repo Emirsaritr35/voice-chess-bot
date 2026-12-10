@@ -1,6 +1,6 @@
 # Voice Chess Bot (chess.com)
 
-Hold **Ctrl+Space**, say your move ("e4", "knight takes c4", "short castle"), and the bot plays it on the chess.com board.
+Say your move ("e4", "knight takes c4", "short castle") and the bot plays it on the chess.com board. It listens all the time — no buttons to press.
 Works with Opera GX and Google Chrome. Windows only.
 
 ## Installation (once)
@@ -27,7 +27,7 @@ Works with Opera GX and Google Chrome. Windows only.
 2. **The browser opens chess.com by itself.**
    - **Opera GX:** Fully close Opera GX before step 1 (including the system tray icon). The bot opens it with your own profile, so you stay logged in to chess.com.
    - **Chrome:** The bot opens Chrome with a separate profile (Chrome doesn't allow remote control on the default profile). Log in to chess.com once the first time; the login is kept in the `chrome-profile` folder.
-3. **Start a game**, then **hold Ctrl+Space → say your move → release.** The bot plays the move; the box at the bottom left of the board shows what it heard.
+3. **Start a game and just say your move.** The bot plays it; the box at the bottom left of the board shows what it heard.
 4. **To stop**, press **Ctrl+C** in the black terminal window or close it.
 
 > Keep the black terminal window open while you play — closing it stops the bot.

@@ -124,23 +124,23 @@ function resolve(board, me, mv) {
 
 const LANGS = { tr: ['Türkçe', 'tr-TR'], en: ['English', 'en-US'], de: ['Deutsch', 'de-DE'], es: ['Español', 'es-ES'] };
 const T = {
-  tr: { hint: 'Konuşmak için Ctrl+Space basılı tut', rec: 'Dinliyorum…', noBoard: 'tahta bulunamadı', unclear: 'anlaşılmadı',
+  tr: { hint: 'Dinliyorum… hamleni söyle', noBoard: 'tahta bulunamadı', unclear: 'anlaşılmadı',
     own: '{sq} karesinde kendi taşın var', noPiece: '{sq} karesinde taşın yok', noReach: '{sq} karesine gidebilen taş yok',
     multi: '{sq} için birden fazla taş var ({list}), hangisi?', resignAsk: 'Terk etmek için 5 saniye içinde "evet" de',
     resigned: 'Oyun terk edildi', noResign: 'Terk Et butonu bulunamadı', drew: 'Beraberlik teklif edildi',
     noDraw: 'Beraberlik butonu bulunamadı', settings: 'Ayarlar', lang: 'Dil' },
-  en: { hint: 'Hold Ctrl+Space to speak', rec: 'Listening…', noBoard: 'board not found', unclear: 'not understood',
+  en: { hint: 'Listening… say your move', noBoard: 'board not found', unclear: 'not understood',
     own: 'your own piece is on {sq}', noPiece: 'you have no piece on {sq}', noReach: 'no piece can reach {sq}',
     multi: 'more than one piece can reach {sq} ({list}), which one?', resignAsk: 'Say "yes" within 5 seconds to resign',
     resigned: 'Game resigned', noResign: 'Resign button not found', drew: 'Draw offered',
     noDraw: 'Draw button not found', settings: 'Settings', lang: 'Language' },
-  de: { hint: 'Strg+Leertaste gedrückt halten zum Sprechen', rec: 'Ich höre zu…', noBoard: 'Brett nicht gefunden',
+  de: { hint: 'Ich höre zu… sag deinen Zug', noBoard: 'Brett nicht gefunden',
     unclear: 'nicht verstanden', own: 'auf {sq} steht deine eigene Figur', noPiece: 'auf {sq} steht keine Figur von dir',
     noReach: 'keine Figur kann {sq} erreichen', multi: 'mehrere Figuren können {sq} erreichen ({list}), welche?',
     resignAsk: 'Sag innerhalb von 5 Sekunden "ja", um aufzugeben', resigned: 'Partie aufgegeben',
     noResign: 'Aufgeben-Knopf nicht gefunden', drew: 'Remis angeboten', noDraw: 'Remis-Knopf nicht gefunden',
     settings: 'Einstellungen', lang: 'Sprache' },
-  es: { hint: 'Mantén Ctrl+Espacio para hablar', rec: 'Escuchando…', noBoard: 'tablero no encontrado', unclear: 'no entendido',
+  es: { hint: 'Escuchando… di tu jugada', noBoard: 'tablero no encontrado', unclear: 'no entendido',
     own: 'tienes tu propia pieza en {sq}', noPiece: 'no tienes pieza en {sq}', noReach: 'ninguna pieza puede llegar a {sq}',
     multi: 'varias piezas pueden llegar a {sq} ({list}), ¿cuál?', resignAsk: 'Di "sí" en 5 segundos para abandonar',
     resigned: 'Partida abandonada', noResign: 'Botón de abandonar no encontrado', drew: 'Tablas ofrecidas',
@@ -191,8 +191,6 @@ function refresh() {
 gear.onclick = () => { const open = panel.style.display === 'none'; panel.style.display = open ? 'flex' : 'none'; gear.ariaExpanded = open; };
 select.onchange = () => { localStorage.voiceChessBotLang = select.value; refresh(); say('hint'); };
 document.body.appendChild(ui);
-// Keep Ctrl+Space from scrolling the page or triggering anything else
-addEventListener('keydown', e => { if (e.ctrlKey && e.code === 'Space') e.preventDefault(); }, true);
 
 function say(key, vars) {
   const m = fmt(lang(), key, vars);

@@ -1,10 +1,10 @@
-"""Voice chess bot: hold Ctrl+Space, say your move, and it is played on the chess.com board.
+"""Voice chess bot: say your move and it is played on the chess.com board.
 Run:  python bot.py          (Opera GX)
       python bot.py chrome   (Google Chrome)
 Press Ctrl+C to stop.
 """
-import ctypes
 import os
+import queue
 import re
 import subprocess
 import sys
@@ -36,12 +36,6 @@ if not EXE:
 RESIGN = re.compile(r"terk|resign|pes ed|aufgeben|gebe auf|abandon|rindo")
 DRAW = re.compile(r"berabere|draw|remis|tablas")
 YES = re.compile(r"^\s*(evet|yes|onayla|eminim|ja|s[ií]|vale)\b")
-VK_CONTROL, VK_SPACE = 0x11, 0x20
-user32 = ctypes.windll.user32
-
-
-def held():
-    return bool(user32.GetAsyncKeyState(VK_CONTROL) & 0x8000 and user32.GetAsyncKeyState(VK_SPACE) & 0x8000)
 
 
 def connect(p):
@@ -65,17 +59,6 @@ def chess_page(ctx):
     if not pg.evaluate("!!window.__voiceChessBot"):
         pg.evaluate(JS)
     return pg
-
-
-def record():
-    """Record the microphone until the keys are released."""
-    with sr.Microphone() as src:
-        frames = []
-        while held():
-            frames.append(src.stream.read(src.CHUNK))
-        if len(frames) * src.CHUNK < src.SAMPLE_RATE * 0.3:  # accidental short press
-            return None
-        return sr.AudioData(b"".join(frames), src.SAMPLE_RATE, src.SAMPLE_WIDTH)
 
 
 def recognize(audio, lang):
@@ -128,38 +111,40 @@ def command(pg, alts, state):
                     pass  # no dialog when auto-queen is on
 
 
+# Listen to the microphone continuously; each phrase lands in the queue, recognized in the main thread
+heard = queue.Queue()
+rec = sr.Recognizer()
+rec.pause_threshold = 0.5
+mic = sr.Microphone()
+with mic as m:
+    rec.adjust_for_ambient_noise(m, duration=1)
+
 with sync_playwright() as p:
     ctx = connect(p)
-    print("Ready. Start a game on chess.com; hold Ctrl+Space, say your move, release. Quit: Ctrl+C")
+    stop_listening = rec.listen_in_background(mic, lambda r, audio: heard.put(audio), phrase_time_limit=4)
+    print("Ready. Start a game on chess.com and say your move. Quit: Ctrl+C")
     state = {"resign_asked": 0.0}
-    last_check = 0.0
     try:
         while True:
-            if not held():
-                if time.time() - last_check > 1:  # bring the settings box back after the tab reloads
-                    last_check = time.time()
-                    try:
-                        chess_page(ctx)
-                    except Error:
-                        pass
-                time.sleep(0.03)
+            try:
+                audio = heard.get(timeout=1)
+            except queue.Empty:
+                try:
+                    chess_page(ctx)  # bring the settings box back after the tab reloads
+                except Error:
+                    pass
                 continue
             try:
                 pg = chess_page(ctx)
                 if not pg:
                     print("No open chess.com tab")
-                    while held():
-                        time.sleep(0.05)
                     continue
-                show(pg, "rec")
-                lang = pg.evaluate("window.__voiceChessBot.speechLang()")
-                audio = record()
-                alts = recognize(audio, lang) if audio else []
-                if alts:
+                alts = recognize(audio, pg.evaluate("window.__voiceChessBot.speechLang()"))
+                if alts:  # silence / noise is ignored
                     command(pg, alts, state)
-                else:
-                    show(pg, "unclear")
             except Error as e:
                 print("Page error:", e.message.splitlines()[0])
     except KeyboardInterrupt:
         pass
+    finally:
+        stop_listening(wait_for_stop=False)
