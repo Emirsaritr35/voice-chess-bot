@@ -1,4 +1,4 @@
-// Çalıştır: node test.js
+// Run: node test.js
 const assert = require('assert');
 const { parse, resolve, T } = require('./bot.js');
 
@@ -14,7 +14,7 @@ const move = (text, board = start, me = 'w', lang = 'tr') => {
   return r.error || r.from + r.to;
 };
 
-// Türkçe / İngilizce / SAN
+// Turkish / English / SAN
 assert.strictEqual(move('e4'), 'e2e4');
 assert.strictEqual(move('E4'), 'e2e4');
 assert.strictEqual(move('e dört'), 'e2e4');
@@ -31,7 +31,7 @@ assert.strictEqual(move('e5', start, 'b'), 'e7e5');
 assert.strictEqual(move('at c6', start, 'b'), 'b8c6');
 assert.strictEqual(move('e5'), 'noReach');
 
-// Türkçe alma cümleleri
+// Turkish capture phrases
 const cap = { ...start, e4: 'wp', d5: 'bp', c4: 'bn', f3: 'wn' }; delete cap.e2; delete cap.d7; delete cap.g1; delete cap.b1;
 cap.a3 = 'wn';
 assert.strictEqual(move('e alır d5', cap), 'e4d5');
@@ -60,20 +60,20 @@ const promo = { e7: 'wp', e1: 'wk', a8: 'bk' };
 assert.deepStrictEqual(resolve(promo, 'w', parse('e8')), { from: 'e7', to: 'e8', promo: 'wq' });
 assert.deepStrictEqual(resolve(promo, 'w', parse('e8 at')), { from: 'e7', to: 'e8', promo: 'wn' });
 
-// Almanca
+// German
 assert.strictEqual(move('Springer f drei', start, 'w', 'de'), 'g1f3');
 assert.strictEqual(move('e vier', start, 'w', 'de'), 'e2e4');
 assert.strictEqual(move('kurze Rochade', c, 'w', 'de'), 'e1g1');
 assert.strictEqual(move('Turm a d1', two, 'w', 'de'), 'a1d1');
 
-// İspanyolca ("a" = "-e/-a" edatı)
+// Spanish ("a" = "to" preposition)
 assert.strictEqual(move('caballo a f3', start, 'w', 'es'), 'g1f3');
 assert.strictEqual(move('e cuatro', start, 'w', 'es'), 'e2e4');
 assert.strictEqual(move('a cuatro', start, 'w', 'es'), 'a2a4');
 assert.strictEqual(move('enroque largo', c, 'w', 'es'), 'e1c1');
 assert.strictEqual(move('torre a d1', c, 'w', 'es'), 'a1d1');
 
-// Her dilde aynı mesajlar olsun
+// Every language has the same messages
 for (const l of Object.keys(T)) assert.deepStrictEqual(Object.keys(T[l]).sort(), Object.keys(T.tr).sort(), l);
 
 console.log('Tüm testler geçti');

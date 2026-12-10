@@ -1,7 +1,7 @@
-"""Sesli satranç botu: Ctrl+Space basılı tutup söylediğin hamleyi chess.com tahtasında oynar.
-Çalıştır:  python bot.py          (Opera GX)
-           python bot.py chrome   (Google Chrome)
-Durdurmak için Ctrl+C.
+"""Voice chess bot: hold Ctrl+Space, say your move, and it is played on the chess.com board.
+Run:  python bot.py          (Opera GX)
+      python bot.py chrome   (Google Chrome)
+Press Ctrl+C to stop.
 """
 import ctypes
 import os
@@ -16,11 +16,11 @@ from playwright.sync_api import sync_playwright, Error
 
 HERE = Path(__file__).parent
 JS = (HERE / "bot.js").read_text(encoding="utf-8")
-sys.stdout.reconfigure(encoding="utf-8")  # Windows konsolu "→" ve Türkçe harflerde patlamasın
+sys.stdout.reconfigure(encoding="utf-8")  # keep the Windows console from crashing on "→" and Turkish letters
 
 LOCAL, PROGRAMS = Path(os.environ["LOCALAPPDATA"]), Path(os.environ.get("PROGRAMFILES", r"C:\Program Files"))
 BROWSERS = {
-    # Opera GX senin kendi profilinle açılır; Chrome ise uzaktan kontrole varsayılan profilde izin vermediği için ayrı profil kullanır
+    # Opera GX opens with your own profile; Chrome needs a separate one because it blocks remote control on the default profile
     "opera": ([LOCAL / "Programs/Opera GX/opera.exe"], 9222, []),
     "chrome": ([PROGRAMS / "Google/Chrome/Application/chrome.exe", LOCAL / "Google/Chrome/Application/chrome.exe"],
                9223, [f"--user-data-dir={HERE / 'chrome-profile'}"]),
@@ -45,19 +45,19 @@ def held():
 
 
 def connect(p):
-    """Açık tarayıcıya bağlan; yoksa (ya da hâlâ kapanıyorsa) uzaktan kontrol portuyla aç ve bekle."""
+    """Connect to the running browser; if there is none (or it is still shutting down), launch it with the remote debugging port and wait."""
     for i in range(40):
         try:
             return p.chromium.connect_over_cdp(f"http://127.0.0.1:{PORT}").contexts[0]
         except Error:
-            if i % 15 == 0:  # ilk denemede ve kapanmakta olan tarayıcıya denk geldiysek tekrar aç
+            if i % 15 == 0:  # on the first try, and again in case we caught a browser that was shutting down
                 subprocess.Popen([str(EXE), f"--remote-debugging-port={PORT}", *EXTRA, "https://www.chess.com/play/online"])
             time.sleep(0.5)
     sys.exit(f"{browser} tarayıcısına bağlanılamadı. Tarayıcıyı tamamen kapat (sistem tepsisindeki simge dahil) ve tekrar çalıştır.")
 
 
 def chess_page(ctx):
-    """En son chess.com sekmesi; bot arayüzü yoksa (yeni sekme / yenileme) ekle."""
+    """The latest chess.com tab; injects the bot UI if missing (new tab / reload)."""
     pages = [pg for pg in ctx.pages if "chess.com" in pg.url]
     if not pages:
         return None
@@ -68,12 +68,12 @@ def chess_page(ctx):
 
 
 def record():
-    """Tuş bırakılana kadar mikrofonu kaydet."""
+    """Record the microphone until the keys are released."""
     with sr.Microphone() as src:
         frames = []
         while held():
             frames.append(src.stream.read(src.CHUNK))
-        if len(frames) * src.CHUNK < src.SAMPLE_RATE * 0.3:  # yanlışlıkla kısa basış
+        if len(frames) * src.CHUNK < src.SAMPLE_RATE * 0.3:  # accidental short press
             return None
         return sr.AudioData(b"".join(frames), src.SAMPLE_RATE, src.SAMPLE_WIDTH)
 
@@ -82,7 +82,7 @@ def recognize(audio, lang):
     try:
         res = sr.Recognizer().recognize_google(audio, language=lang, show_all=True)
     except sr.UnknownValueError:
-        return []  # gürültü / anlaşılmayan ses
+        return []  # noise / unintelligible speech
     except sr.RequestError as e:
         print("Ses servisi hatası (internet?):", e)
         return []
@@ -106,12 +106,12 @@ def command(pg, alts, state):
         state["resign_asked"] = 0
         if click(pg, "resign") or click(pg, "abort"):
             pg.wait_for_timeout(700)
-            click(pg, "yes")  # "Emin misin?" penceresi çıkarsa onayla
+            click(pg, "yes")  # confirm the "Are you sure?" dialog if it appears
             show(pg, "resigned")
         else:
             show(pg, "noResign")
     elif RESIGN.search(text):
-        state["resign_asked"] = time.time()  # yanlış duyulup oyun kaybedilmesin diye sesli "evet" onayı beklenir
+        state["resign_asked"] = time.time()  # wait for a spoken "yes" so a misheard word cannot lose the game
         show(pg, "resignAsk")
     elif DRAW.search(text):
         show(pg, "drew" if click(pg, "draw") else "noDraw")
@@ -125,7 +125,7 @@ def command(pg, alts, state):
                 try:
                     pg.click(f".promotion-piece.{res['promo']}", timeout=2000)
                 except Error:
-                    pass  # otomatik vezir açıksa pencere çıkmaz
+                    pass  # no dialog when auto-queen is on
 
 
 with sync_playwright() as p:
@@ -136,7 +136,7 @@ with sync_playwright() as p:
     try:
         while True:
             if not held():
-                if time.time() - last_check > 1:  # sekme yenilenince ayarlar kutusu geri gelsin
+                if time.time() - last_check > 1:  # bring the settings box back after the tab reloads
                     last_check = time.time()
                     try:
                         chess_page(ctx)

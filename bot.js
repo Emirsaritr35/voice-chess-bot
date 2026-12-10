@@ -1,24 +1,24 @@
-// Sesli satranç botu: söylenen hamleyi (ör. "e4", "at alır c4", "kısa rok") chess.com tahtasında oynar.
+// Voice chess bot: plays the spoken move (e.g. "e4", "knight takes c4", "short castle") on the chess.com board.
 (() => {
 const FILES = 'abcdefgh';
 
-// Kelime → SAN parçası. Tüm diller tek sözlükte; çakışan kelimeler aşağıda not edildi.
+// Word → SAN fragment. All languages share one dictionary; conflicting words are noted below.
 const WORDS = {
-  // harf okunuşları (tr / en / de / es)
+  // letter names (tr / en / de / es)
   a: 'a', be: 'b', bee: 'b', ce: 'c', se: 'c', see: 'c', sea: 'c', zeh: 'c', de: 'd', dee: 'd',
   fe: 'f', ef: 'f', efe: 'f', ge: 'g', gee: 'g', he: 'h', ha: 'h', aitch: 'h', hache: 'h',
-  // taşlar
+  // pieces
   knight: 'N', night: 'N', bishop: 'B', rook: 'R', queen: 'Q', king: 'K', pawn: '',
   springer: 'N', pferd: 'N', läufer: 'B', laeufer: 'B', turm: 'R', dame: 'Q', könig: 'K', koenig: 'K', bauer: '',
   caballo: 'N', alfil: 'B', torre: 'R', dama: 'Q', reina: 'Q', rey: 'K', peón: '', peon: '',
-  // sayılar
+  // numbers
   one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8',
   eins: '1', ein: '1', zwei: '2', zwo: '2', drei: '3', vier: '4', fünf: '5', fuenf: '5', sechs: '6', sieben: '7', acht: '8',
   uno: '1', dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6', siete: '7', ocho: '8',
-  // "alır", "takes" gibi dolgu kelimeleri
+  // filler words such as "alır" (takes)
   al: '', yer: '', takes: '', take: '', captures: '', x: '',
 };
-// Türkçe kelimeler ek alır ("dörde", "atla", "fili", "alıyor") — kökle eşleştir. Sayılar önce: "altı" "al"dan önce yakalansın.
+// Turkish words take suffixes ("dörde", "atla", "fili", "alıyor") — match by stem. Numbers first so "altı" (6) wins over "al".
 const STEMS = [['bir', '1'], ['iki', '2'], ['üç', '3'], ['uc', '3'], ['dör', '4'], ['dor', '4'],
   ['beş', '5'], ['bes', '5'], ['altı', '6'], ['alti', '6'], ['yedi', '7'], ['sekiz', '8'],
   ['at', 'N'], ['fil', 'B'], ['kale', 'R'], ['vezir', 'Q'], ['şah', 'K'], ['sah', 'K'], ['piyon', ''],
@@ -37,14 +37,14 @@ function parse(text, lang = 'tr') {
     if (/^[NBRQK]x?[a-h]?[1-8]?x?[a-h][1-8]/.test(raw)) return void (s += raw.replace(/[x+#=]/g, ''));
     if (/^[nrqk]x?[a-h]?[1-8]?x?[a-h][1-8]/.test(raw)) return void (s += raw[0].toUpperCase() + raw.slice(1).replace(/[x+#=]/g, ''));
     const w = raw.toLocaleLowerCase('tr');
-    // İspanyolca "torre a d1" = "kale d1'e": 'a' edat, ardından harf geliyorsa at
+    // Spanish "torre a d1" = "rook to d1": 'a' is a preposition, drop it when a letter follows
     if (lang === 'es' && w === 'a' && i + 1 < tokens.length && /^[a-zà-ÿ]/.test(tokens[i + 1].toLowerCase())
       && !/^[1-8]$/.test(WORDS[tokens[i + 1].toLowerCase()] || '')) return;
     if (w in WORDS) return void (s += WORDS[w]);
     const stem = STEMS.find(([k]) => w.startsWith(k));
     if (stem) return void (s += stem[1]);
     if (/^[a-h1-8x]+$/.test(w)) return void (s += w.replace(/x/g, ''));
-    const sq = w.match(/^([a-h][1-8])\p{L}+$/u);  // "c4ü", "d5i" (kesme işaretsiz ek)
+    const sq = w.match(/^([a-h][1-8])\p{L}+$/u);  // "c4ü", "d5i" (suffix without an apostrophe)
     if (sq) s += sq[1];
   });
 
@@ -70,7 +70,7 @@ function clear(board, [f1, r1], [f2, r2]) {
   return true;
 }
 
-// shortcut: açmaz (pin) ve şah kontrolü yok; yasa dışıysa chess.com hamleyi zaten reddeder.
+// shortcut: no pin or check detection; chess.com rejects illegal moves anyway.
 function reach(board, me, from, to, type) {
   const a = xy(from), b = xy(to), df = b[0] - a[0], dr = b[1] - a[1];
   const adf = Math.abs(df), adr = Math.abs(dr);
@@ -90,14 +90,14 @@ function reach(board, me, from, to, type) {
       if (adf !== 1 || dr !== dir) return false;
       const t = board[to];
       if (t) return t[0] !== me;
-      const behind = board[name(b[0], b[1] - dir)];  // geçerken alma
+      const behind = board[name(b[0], b[1] - dir)];  // en passant
       return b[1] === (me === 'w' ? 5 : 2) && !!behind && behind === (me === 'w' ? 'bp' : 'wp');
     }
   }
   return false;
 }
 
-// Hata dönerse { error: mesaj anahtarı, sq, list } — mesaj seçili dilde gösterilir.
+// On error returns { error: message key, sq, list } — the message is shown in the selected language.
 function resolve(board, me, mv) {
   if (mv.castle) { const r = me === 'w' ? '1' : '8'; return { from: 'e' + r, to: (mv.castle === 'K' ? 'g' : 'c') + r }; }
   const to = mv.to;
@@ -112,7 +112,7 @@ function resolve(board, me, mv) {
         && (!mv.fileHint || sq[0] === mv.fileHint) && (!mv.rankHint || sq[1] === mv.rankHint);
     });
     let c = find(mv.piece ? [mv.piece.toLowerCase()] : ['p']);
-    if (!mv.piece && !c.length) c = find(['n', 'b', 'r', 'q', 'k']);  // "f3" dendi, piyon gidemiyorsa tek giden taşı al
+    if (!mv.piece && !c.length) c = find(['n', 'b', 'r', 'q', 'k']);  // "f3" was said and no pawn can go there: take the only piece that can
     if (!c.length) return { error: 'noReach', sq: to };
     if (c.length > 1) return { error: 'multi', sq: to, list: c.join(', ') };
     from = c[0];
@@ -172,7 +172,7 @@ function center(el, sq, me) {
   return [r.left + (x + 0.5) * s, r.top + (y + 0.5) * s];
 }
 
-// Sol altta durum kutusu + ⚙ ayarlar (dil seçimi, tarayıcıda saklanır)
+// Status box at the bottom left + ⚙ settings (language choice, saved in the browser)
 const ui = document.createElement('div');
 ui.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:999999;background:#111e;color:#fff;'
   + 'font:15px sans-serif;padding:8px 10px;border-radius:8px;max-width:440px;display:flex;flex-direction:column;gap:6px';
@@ -190,7 +190,7 @@ function refresh() {
 gear.onclick = () => { const open = panel.style.display === 'none'; panel.style.display = open ? 'flex' : 'none'; gear.ariaExpanded = open; };
 select.onchange = () => { localStorage.satrancBotLang = select.value; refresh(); say('hint'); };
 document.body.appendChild(ui);
-// Ctrl+Space sayfayı kaydırmasın / başka bir şeyi tetiklemesin
+// Keep Ctrl+Space from scrolling the page or triggering anything else
 addEventListener('keydown', e => { if (e.ctrlKey && e.code === 'Space') e.preventDefault(); }, true);
 
 function say(key, vars) {
@@ -199,12 +199,12 @@ function say(key, vars) {
   return m;
 }
 
-// chess.com oyun butonları: sınıf adı, aria-label, title veya yazıdan (chess.com arayüz dilinden bağımsız)
+// chess.com game buttons: matched by class name, aria-label, title or text (whatever chess.com's UI language)
 const BUTTONS = {
   resign: /resign|terk et|aufgeben|abandonar/i,
   draw: /\bdraw\b|draw-button|beraberlik|remis|tablas/i,
   abort: /\babort\b|abort-button/i,
-  yes: /^(yes|evet|onayla|confirm|ja|sí|si)$/i,  // onay penceresindeki buton (sadece yazısına bakılır)
+  yes: /^(yes|evet|onayla|confirm|ja|sí|si)$/i,  // button in the confirmation dialog (matched by its text only)
 };
 
 function button(kind) {
@@ -219,7 +219,7 @@ function button(kind) {
   return null;
 }
 
-// Python duyduğu metnin alternatiflerini verir; tıklanacak noktaları geri alır.
+// Python passes the alternatives it heard; gets back the points to click.
 window.__satrancBot = { button, say, speechLang: () => LANGS[lang()][1], lang, handle(alts) {
   const st = readBoard();
   if (!st) return { msg: say(`"${alts[0]}" — ${fmt(lang(), 'noBoard')}`) };
