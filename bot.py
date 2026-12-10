@@ -23,7 +23,7 @@ BROWSERS = {
     # Opera GX senin kendi profilinle açılır; Chrome ise uzaktan kontrole varsayılan profilde izin vermediği için ayrı profil kullanır
     "opera": ([LOCAL / "Programs/Opera GX/opera.exe"], 9222, []),
     "chrome": ([PROGRAMS / "Google/Chrome/Application/chrome.exe", LOCAL / "Google/Chrome/Application/chrome.exe"],
-               9223, [f"--user-data-dir={HERE / 'chrome-profil'}"]),
+               9223, [f"--user-data-dir={HERE / 'chrome-profile'}"]),
 }
 browser = sys.argv[1].lower() if len(sys.argv) > 1 else "opera"
 if browser not in BROWSERS:

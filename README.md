@@ -12,11 +12,11 @@ pip install -r requirements.txt
 ## Running
 | Browser | Double-click | or in a terminal |
 |---|---|---|
-| Opera GX | `Opera GX ile baslat.bat` | `python bot.py` |
-| Google Chrome | `Chrome ile baslat.bat` | `python bot.py chrome` |
+| Opera GX | `Start with Opera GX.bat` | `python bot.py` |
+| Google Chrome | `Start with Chrome.bat` | `python bot.py chrome` |
 
 - **Opera GX:** Fully close Opera GX first (including the system tray icon). The bot opens it with your own profile, so you stay logged in to chess.com.
-- **Chrome:** The bot opens Chrome with a separate profile (Chrome doesn't allow remote control on the default profile). Log in to chess.com once the first time; the login is kept in the `chrome-profil` folder.
+- **Chrome:** The bot opens Chrome with a separate profile (Chrome doesn't allow remote control on the default profile). Log in to chess.com once the first time; the login is kept in the `chrome-profile` folder.
 
 Start a game, then **hold Ctrl+Space → say your move → release.** Press Ctrl+C in the terminal to stop.
 
